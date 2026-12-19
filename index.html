@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>우리 마을 공정 키우기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-sky: #E8F6FF;
+      --bg-cream: #FFFBF2;
+      --grass-light: #D9F2C2;
+      --grass-dark: #BFE69F;
+      --accent-orange: #FF8E53;
+      --accent-blue: #4DA8DA;
+      --accent-green: #58C97E;
+      --accent-purple: #9B7EDE;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(180deg, #E2F4FF 0%, #FFF9EE 45%, #F2F9E8 100%);
+      min-height: 100vh;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .font-jua {
+      font-family: 'Jua', sans-serif;
+    }
+
+    /* 둥글고 입체적인 게임 버튼 */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    .btn-easy {
+      background: linear-gradient(180deg, #6CE095 0%, #48C474 100%);
+      box-shadow: 0 6px 0 #2E9B56, 0 10px 20px rgba(72, 196, 116, 0.25);
+    }
+    .btn-easy:active:not(:disabled) {
+      box-shadow: 0 2px 0 #2E9B56;
+    }
+
+    .btn-normal {
+      background: linear-gradient(180deg, #5EB8FF 0%, #3A98E8 100%);
+      box-shadow: 0 6px 0 #2374BC, 0 10px 20px rgba(58, 152, 232, 0.25);
+    }
+    .btn-normal:active:not(:disabled) {
+      box-shadow: 0 2px 0 #2374BC;
+    }
+
+    .btn-hard {
+      background: linear-gradient(180deg, #FF9466 0%, #F26B44 100%);
+      box-shadow: 0 6px 0 #C44623, 0 10px 20px rgba(242, 107, 68, 0.25);
+    }
+    .btn-hard:active:not(:disabled) {
+      box-shadow: 0 2px 0 #C44623;
+    }
+
+    .btn-next {
+      background: linear-gradient(180deg, #FFD15C 0%, #F7B529 100%);
+      box-shadow: 0 5px 0 #C98A12, 0 8px 16px rgba(247, 181, 41, 0.3);
+    }
+    .btn-next:active:not(:disabled) {
+      box-shadow: 0 1px 0 #C98A12;
+    }
+
+    /* 마을 칸 애니메이션 */
+    .village-plot {
+      background: linear-gradient(145deg, #D9F2C2 0%, #C4E8A6 100%);
+      border: 3px solid #A7D482;
+      box-shadow: inset 0 -4px 0 rgba(130, 178, 92, 0.35);
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .village-plot.built {
+      background: linear-gradient(145deg, #FFFDF5 0%, #F4FBEF 100%);
+      border-color: #82C96B;
+      box-shadow: 0 5px 0 #95CE7A, inset 0 2px 0 #FFFFFF;
+    }
+    .village-plot.ready-to-build {
+      border-color: #FFA62B;
+      background: linear-gradient(145deg, #FFF7D6 0%, #E7F7B5 100%);
+      animation: pulse-plot 1.2s infinite ease-in-out;
+      cursor: pointer;
+    }
+
+    @keyframes pulse-plot {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 166, 43, 0.7); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(255, 166, 43, 0); }
+    }
+
+    @keyframes pop-in {
+      0% { transform: scale(0.4) translateY(14px); opacity: 0; }
+      70% { transform: scale(1.15) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop {
+      animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes float-slow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: float-slow 3s infinite ease-in-out;
+    }
+
+    /* 타이머 바 */
+    .timer-bar {
+      transition: width 0.25s linear, background-color 0.3s ease;
+    }
+
+    /* 스크롤바 부드럽게 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+  <!-- ===================== 1. 시작 화면 ===================== -->
+  <div id="start-screen" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-3xl bg-white/90 backdrop-blur-md rounded-[2rem] shadow-2xl border-4 border-amber-200 p-6 sm:p-10 text-center relative overflow-hidden">
+      <!-- 상단 장식 구름/태양 SVG -->
+      <div class="flex justify-center items-center gap-3 mb-4 animate-float">
+        <span class="text-4xl sm:text-5xl">🏡</span>
+        <span class="text-5xl sm:text-6xl">🌳</span>
+        <span class="text-4xl sm:text-5xl">🏫</span>
+        <span class="text-4xl sm:text-5xl">☀️</span>
+      </div>
+
+      <div class="inline-block bg-amber-100 text-amber-700 font-bold text-sm sm:text-base px-4 py-1.5 rounded-full mb-3 border border-amber-200">
+        초등 5학년 도덕 · 공정한 규칙 만들기
+      </div>
+
+      <h1 class="font-jua text-4xl sm:text-6xl text-slate-800 tracking-wide mb-3 drop-shadow-sm">
+        우리 마을 <span class="text-emerald-500">공정</span> 키우기
+      </h1>
+
+      <p class="text-lg sm:text-xl text-slate-600 font-medium mb-8 leading-relaxed">
+        공정한 규칙 문제를 맞혀 <span class="text-amber-500 font-bold">금화</span>를 얻고,<br class="sm:hidden">
+        멋진 마을을 한 칸씩 키워 보세요!
+      </p>
+
+      <!-- 난이도 선택 버튼 3개 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-6">
+        <!-- 쉬움 -->
+        <button onclick="startGame('easy')" class="btn-3d btn-easy text-white rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-between text-center border-2 border-emerald-200/60">
+          <div class="text-4xl mb-2">🌱</div>
+          <div class="font-jua text-2xl sm:text-3xl mb-2">쉬움</div>
+          <div class="bg-white/25 rounded-2xl px-3 py-2 text-sm sm:text-base font-medium leading-snug w-full">
+            틀려도 다시 도전 가능<br>
+            금화 <strong>100냥</strong> 지급<br>
+            <strong>힌트 버튼</strong> 제공
+          </div>
+        </button>
+
+        <!-- 보통 -->
+        <button onclick="startGame('normal')" class="btn-3d btn-normal text-white rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-between text-center border-2 border-sky-200/60">
+          <div class="text-4xl mb-2">🌿</div>
+          <div class="font-jua text-2xl sm:text-3xl mb-2">보통</div>
+          <div class="bg-white/25 rounded-2xl px-3 py-2 text-sm sm:text-base font-medium leading-snug w-full">
+            문제당 <strong>1번</strong> 기회<br>
+            금화 <strong>100냥</strong> 지급<br>
+            알맞은 도전!
+          </div>
+        </button>
+
+        <!-- 어려움 -->
+        <button onclick="startGame('hard')" class="btn-3d btn-hard text-white rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-between text-center border-2 border-orange-200/60">
+          <div class="text-4xl mb-2">🌳</div>
+          <div class="font-jua text-2xl sm:text-3xl mb-2">어려움</div>
+          <div class="bg-white/25 rounded-2xl px-3 py-2 text-sm sm:text-base font-medium leading-snug w-full">
+            문제당 <strong>1번</strong> 기회<br>
+            <strong>20초 타이머</strong> 작동<br>
+            금화 <strong>150냥</strong> 지급
+          </div>
+        </button>
+      </div>
+
+      <p class="text-sm text-slate-400 font-medium">
+        난이도를 누르면 바로 게임이 시작돼요!
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================== 2. 게임 화면 ===================== -->
+  <div id="game-screen" class="hidden min-h-screen flex flex-col p-3 sm:p-5 max-w-6xl mx-auto gap-4">
+
+    <!-- 상단 바 -->
+    <header class="bg-white/95 backdrop-blur rounded-3xl shadow-md border-2 border-sky-100 p-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- 난이도 배지 -->
+        <span id="difficulty-badge" class="font-jua text-base sm:text-lg px-3.5 py-1 rounded-full text-white bg-emerald-500 shadow-sm">
+          쉬움
+        </span>
+        <!-- 진행 상황 -->
+        <div class="bg-sky-50 border border-sky-200 text-sky-800 font-bold text-sm sm:text-base px-3.5 py-1 rounded-full flex items-center gap-1.5">
+          <span>📋</span>
+          <span>문제 <span id="progress-text">1</span>/10</span>
+        </div>
+        <!-- 보유 금화 -->
+        <div class="bg-amber-50 border border-amber-200 text-amber-700 font-bold text-sm sm:text-base px-3.5 py-1 rounded-full flex items-center gap-1.5">
+          <span>🪙</span>
+          <span><span id="gold-text">0</span>냥</span>
+        </div>
+        <!-- 마을 발전 단계 -->
+        <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-sm sm:text-base px-3.5 py-1 rounded-full flex items-center gap-1.5">
+          <span>🏘️</span>
+          <span><span id="village-count-text">0</span>/10칸</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="sound-toggle-btn" onclick="toggleSound()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm sm:text-base px-3 py-1.5 rounded-2xl border border-slate-200 transition flex items-center gap-1" title="소리 켜기/끄기">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">소리 ON</span>
+        </button>
+        <button onclick="confirmGoHome()" class="bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-600 font-bold text-sm sm:text-base px-3 py-1.5 rounded-2xl border border-rose-200 transition flex items-center gap-1">
+          <span>🏠</span>
+          <span>처음으로</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 콘텐츠: 마을 구역 + 문제 카드 -->
+    <main class="flex-1 flex flex-col gap-4">
+
+      <!-- 마을 구역 (10칸 그리드: 5x2) -->
+      <section class="bg-white/90 rounded-[2rem] shadow-lg border-4 border-emerald-200 p-4 sm:p-5 relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-jua text-xl sm:text-2xl text-emerald-800 flex items-center gap-2">
+            <span>🌳</span> 우리 공정 마을
+          </h2>
+          <div id="village-guide" class="text-sm sm:text-base font-bold text-emerald-700 bg-emerald-100 px-3.5 py-1 rounded-full transition-all">
+            문제를 맞혀 금화를 얻으면 마을이 자라나요!
+          </div>
+        </div>
+
+        <!-- 5x2 마을 터 -->
+        <div id="village-grid" class="grid grid-cols-5 gap-2 sm:gap-3">
+          <!-- JS로 10칸 동적 생성 -->
+        </div>
+      </section>
+
+      <!-- 문제 카드 영역 -->
+      <section id="quiz-card" class="bg-white/95 rounded-[2rem] shadow-xl border-4 border-amber-200 p-5 sm:p-7 flex flex-col justify-between relative">
+        <!-- 상단 메타 정보 (단계 배지 + 어려움 타이머 + 쉬움 힌트) -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="stage-badge" class="bg-purple-100 text-purple-700 font-bold text-sm sm:text-base px-3.5 py-1 rounded-full border border-purple-200">
+              1단계 · 기초
+            </span>
+            <span id="context-badge" class="bg-slate-100 text-slate-600 font-bold text-sm sm:text-base px-3 py-1 rounded-full">
+              🍱 급식 시간
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- 쉬움 난이도 전용 힌트 버튼 -->
+            <button id="hint-btn" onclick="showHint()" class="hidden bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-800 font-bold text-sm sm:text-base px-4 py-1.5 rounded-full border-2 border-amber-300 transition flex items-center gap-1.5">
+              <span>💡</span> 힌트 보기
+            </button>
+            <!-- 어려움 난이도 전용 타이머 -->
+            <div id="timer-container" class="hidden items-center gap-2 bg-orange-50 border-2 border-orange-200 px-3 py-1 rounded-full">
+              <span class="text-lg">⏱️</span>
+              <div class="w-24 sm:w-32 h-3 bg-orange-200 rounded-full overflow-hidden">
+                <div id="timer-bar" class="timer-bar h-full bg-emerald-500 rounded-full" style="width: 100%;"></div>
+              </div>
+              <span id="timer-text" class="font-jua text-lg text-orange-600 w-7 text-right">20</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 힌트 말풍선 -->
+        <div id="hint-box" class="hidden mb-4 bg-amber-50 border-2 border-amber-200 text-amber-800 rounded-2xl p-3.5 text-base sm:text-lg font-medium flex items-center gap-2.5">
+          <span class="text-2xl">💡</span>
+          <span id="hint-text"></span>
+        </div>
+
+        <!-- 질문 텍스트 -->
+        <h3 id="question-text" class="font-jua text-2xl sm:text-3xl text-slate-800 leading-snug mb-5">
+          질문이 여기에 표시됩니다.
+        </h3>
+
+        <!-- 4지선다 보기 버튼 -->
+        <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-4">
+          <!-- JS로 보기 버튼 동적 생성 -->
+        </div>
+
+        <!-- 피드백 영역 (정답 / 오답 + 한 줄 이유) -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-2 transition-all mb-4">
+          <div id="feedback-title" class="font-jua text-xl sm:text-2xl mb-1 flex items-center gap-2"></div>
+          <div id="feedback-reason" class="text-base sm:text-lg font-bold leading-relaxed"></div>
+        </div>
+
+        <!-- 하단 액션 버튼 영역 -->
+        <div id="action-area" class="flex flex-wrap items-center justify-end gap-3 min-h-[56px]">
+          <button id="retry-btn" onclick="retryQuestion()" class="hidden btn-3d bg-sky-500 text-white font-jua text-xl px-7 py-3 rounded-2xl shadow-md">
+            🔄 다시 골라 보기
+          </button>
+          <button id="next-btn" onclick="nextQuestion()" class="hidden btn-3d btn-next text-slate-900 font-jua text-xl sm:text-2xl px-8 py-3 rounded-2xl">
+            다음 문제로! 👉
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================== 3. 결과 화면 ===================== -->
+  <div id="result-screen" class="hidden min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-4xl bg-white/95 rounded-[2.5rem] shadow-2xl border-4 border-amber-300 p-6 sm:p-10 text-center">
+      <div class="text-5xl sm:text-6xl mb-2 animate-bounce">🎉</div>
+      <div class="inline-block bg-amber-100 text-amber-800 font-bold text-sm sm:text-base px-4 py-1 rounded-full mb-2">
+        우리 마을 공정 키우기 완료!
+      </div>
+
+      <h2 id="result-title" class="font-jua text-3xl sm:text-5xl text-emerald-600 mb-2">
+        마을의 공정 대장
+      </h2>
+      <p id="result-subtitle" class="text-lg sm:text-xl text-slate-600 font-medium mb-6">
+        공정한 규칙을 정말 잘 세웠어요!
+      </p>
+
+      <!-- 달성 기록 카드 -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-5 mb-6">
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-4">
+          <div class="text-3xl mb-1">🎯</div>
+          <div class="text-sm sm:text-base font-bold text-sky-600">맞힌 문제</div>
+          <div class="font-jua text-2xl sm:text-4xl text-sky-800"><span id="res-correct">0</span> / 10</div>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl p-4">
+          <div class="text-3xl mb-1">🪙</div>
+          <div class="text-sm sm:text-base font-bold text-amber-600">모은 금화</div>
+          <div class="font-jua text-2xl sm:text-4xl text-amber-700"><span id="res-gold">0</span>냥</div>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-4">
+          <div class="text-3xl mb-1">🏘️</div>
+          <div class="text-sm sm:text-base font-bold text-emerald-600">완성된 마을</div>
+          <div class="font-jua text-2xl sm:text-4xl text-emerald-800"><span id="res-village">0</span> / 10칸</div>
+        </div>
+      </div>
+
+      <!-- 완성된 마을 전체 모습 -->
+      <div class="bg-emerald-50/70 border-3 border-emerald-200 rounded-3xl p-4 sm:p-5 mb-8">
+        <h3 class="font-jua text-xl sm:text-2xl text-emerald-800 mb-3">✨ 완성된 나의 공정 마을 ✨</h3>
+        <div id="result-village-grid" class="grid grid-cols-5 gap-2 sm:gap-3">
+          <!-- JS로 결과 마을 10칸 복사 -->
+        </div>
+      </div>
+
+      <button onclick="goHome()" class="btn-3d btn-easy text-white font-jua text-2xl sm:text-3xl px-12 py-4 rounded-3xl">
+        🔄 처음 화면으로 다시 하기
+      </button>
+    </div>
+  </div>
+
+  <!-- 커스텀 확인 모달 (alert/confirm 대체) -->
+  <div id="home-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl border-4 border-sky-200 shadow-2xl p-6 max-w-sm w-full text-center">
+      <div class="text-4xl mb-3">🏠</div>
+      <h3 class="font-jua text-2xl text-slate-800 mb-2">처음으로 돌아갈까요?</h3>
+      <p class="text-slate-600 font-medium mb-6">지금까지 키운 마을 기록이 초기화돼요.</p>
+      <div class="flex gap-3 justify-center">
+        <button onclick="closeHomeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg py-3 rounded-2xl transition">
+          계속할래요
+        </button>
+        <button onclick="goHome()" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-bold text-lg py-3 rounded-2xl transition">
+          네, 돌아갈래요
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. 데이터: 초등 5학년 도덕 「공정」 10단계 문제 + 마을 건물 목록
+       ===================================================================== */
+    const QUESTIONS = [
+      {
+        stage: "1단계 · 기초",
+        context: "🍱 급식 시간",
+        question: "급식을 먹을 때 누구에게나 공정한 규칙은 무엇일까요?",
+        options: [
+          "달리기가 빠른 친구부터 먼저 먹기",
+          "키가 작은 친구부터 먼저 먹기",
+          "모둠별로 돌아가며 순서를 정해 먹기",
+          "반장과 친한 친구부터 먼저 먹기"
+        ],
+        answer: 2,
+        hint: "매일 똑같은 친구만 먼저 먹으면 불공정해요. 모두가 차례를 지키는 방법을 찾아보세요.",
+        reason: "모두가 미리 정한 순서대로 돌아가며 먹어야 누구에게나 공정하기 때문이에요."
+      },
+      {
+        stage: "2단계 · 기초",
+        context: "🎤 모둠 발표",
+        question: "모둠 발표 역할을 나눌 때 가장 공정한 방법은 무엇일까요?",
+        options: [
+          "친한 친구들끼리 좋아하는 역할만 고르기",
+          "목소리가 가장 큰 친구가 마음대로 정하기",
+          "모둠원의 의견을 듣고 합의나 제비뽑기로 정하기",
+          "발표하기 싫은 친구에게 어려운 역할만 몰아주기"
+        ],
+        answer: 2,
+        hint: "한 사람의 마음대로 정하지 않고 모두가 납득할 수 있는 방법을 고르세요.",
+        reason: "서로의 의견을 듣고 합의하거나 제비뽑기로 정해야 모두가 결과를 받아들일 수 있어요."
+      },
+      {
+        stage: "3단계 · 기초",
+        context: "⚽ 놀이터 공",
+        question: "교실에 있는 공을 여러 친구가 함께 쓰고 싶을 때 공정한 규칙은?",
+        options: [
+          "먼저 잡은 사람이 쉬는 시간 끝날 때까지 쓰기",
+          "이용 시간을 정해 돌아가며 사용하기",
+          "운동을 잘하는 친구들만 먼저 쓰기",
+          "큰 소리로 우기는 친구가 먼저 쓰기"
+        ],
+        answer: 1,
+        hint: "모두가 조금씩이라도 즐겁게 쓸 수 있는 규칙을 생각해 보세요.",
+        reason: "이용 시간을 정해 돌아가며 써야 모든 친구가 골고루 공을 사용할 수 있어요."
+      },
+      {
+        stage: "4단계 · 기초",
+        context: "📚 학급 도서관",
+        question: "인기 있는 새 책을 여러 명이 읽고 싶을 때 공정한 규칙은?",
+        options: [
+          "빌릴 수 있는 날짜를 정하고 예약 순서대로 빌리기",
+          "가까이 앉은 친구가 계속 빌려 가기",
+          "다 읽을 때까지 기한 없이 가지고 있기",
+          "먼저 본 사람이 숨겨 두고 혼자 읽기"
+        ],
+        answer: 0,
+        hint: "다른 친구의 차례를 기다려 주는 약속이 필요해요.",
+        reason: "대출 기한을 정하고 예약제를 운영하면 누구나 공정하게 책을 읽을 수 있어요."
+      },
+      {
+        stage: "5단계 · 보통",
+        context: "🧹 청소 시간",
+        question: "모둠 청소 구역을 정할 때 공정하지 않은 것은 무엇일까요?",
+        options: [
+          "일주일마다 청소 구역을 돌아가며 바꾸기",
+          "청소 구역의 힘든 정도를 비슷하게 나누기",
+          "힘든 구역만 특정 친구가 계속 맡도록 하기",
+          "제비뽑기를 통해 청소 구역을 정하기"
+        ],
+        answer: 2,
+        hint: "'공정하지 않은' 것을 찾는 문제예요! 한 사람에게만 불리한 경우를 고르세요.",
+        reason: "특정 친구에게만 힘든 일을 계속 맡기는 것은 부담이 골고루 나뉘지 않아 불공정해요."
+      },
+      {
+        stage: "6단계 · 보통",
+        context: "✋ 학급 회의",
+        question: "'다수결'로 규칙을 정할 때 공정하기 위해 꼭 필요한 태도는?",
+        options: [
+          "다수의 뜻이면 무조건 소수의 의견은 무시하기",
+          "소수의 의견도 존중하고 피해가 없는지 함께 살피기",
+          "내 의견과 다른 친구는 회의에서 나가게 하기",
+          "친구가 많이 있는 편으로 무조건 손들기"
+        ],
+        answer: 1,
+        hint: "표를 적게 받은 친구들의 마음과 불편함도 생각해 보아야 해요.",
+        reason: "다수결이라도 소수의 의견을 존중하고 불이익이 없는지 살펴야 진정으로 공정해요."
+      },
+      {
+        stage: "7단계 · 보통",
+        context: "🏃 체육 대회",
+        question: "몸이 불편한 친구와 함께 달리기 대회에 참여할 때 공정한 규칙은?",
+        options: [
+          "다리가 아파도 무조건 똑같은 거리만 뛰게 하기",
+          "불편한 친구는 아예 대회에 못 나오게 하기",
+          "모두가 함께 참여할 수 있게 조건과 거리를 조정하기",
+          "아무 규칙 없이 마음대로 달리기"
+        ],
+        answer: 2,
+        hint: "모두에게 똑같이 대하는 것보다, 각자의 상황에 맞게 돕는 것도 공정(형평성)이에요.",
+        reason: "상황에 맞게 조건을 조정해 모두가 참여할 기회를 주는 것이 참된 공정(형평성)이에요."
+      },
+      {
+        stage: "8단계 · 심화",
+        context: "📜 학급 규칙",
+        question: "불편해진 기존 학급 규칙을 바꿀 때 가장 공정한 절차는?",
+        options: [
+          "선생님 몰래 몇몇 친구끼리만 규칙을 바꾸기",
+          "반장이 혼자 판단해서 다음 날 바로 바꾸기",
+          "규칙을 왜 바꿔야 하는지 충분히 토론한 뒤 합의하여 바꾸기",
+          "목소리가 큰 친구들이 원하면 즉시 바꾸기"
+        ],
+        answer: 2,
+        hint: "규칙을 지키는 모든 사람이 이유를 알고 동의하는 과정이 중요해요.",
+        reason: "모두가 바꿀 이유를 알고 충분히 토론한 뒤 합의해야 규칙을 잘 지키게 돼요."
+      },
+      {
+        stage: "9단계 · 심화",
+        context: "⭐ 모둠 평가",
+        question: "열심히 참여했지만 결과가 아쉬운 친구를 고려한 공정한 점수 기준은?",
+        options: [
+          "결과와 상관없이 친한 친구에게 높은 점수 주기",
+          "오직 결과물의 화려함으로만 점수 매기기",
+          "결과뿐 아니라 과정과 노력도 함께 보는 기준을 미리 알리기",
+          "평가가 끝난 뒤에 갑자기 새로운 기준 만들기"
+        ],
+        answer: 2,
+        hint: "평가하기 전에 기준을 미리 공개하고, 노력한 모습도 살펴주는 방법을 찾으세요.",
+        reason: "과정과 노력도 함께 평가하는 기준을 미리 알리면 모두가 공정하다고 느낄 수 있어요."
+      },
+      {
+        stage: "10단계 · 심화",
+        context: "🏆 최종 미션",
+        question: "공정한 규칙의 3가지 조건(똑같이 적용, 미리 알림, 합당한 기준)에 가장 잘 맞는 학급 규칙은?",
+        options: [
+          "누구나 지각하면 똑같이 다음 날 5분 먼저 오기로 미리 약속하기",
+          "반장만 지각해도 괜찮고 다른 친구만 벌칙을 받기",
+          "잘못을 한 뒤에 기분에 따라 벌칙을 정하기",
+          "어떤 규칙이 있는지 아무에게도 알려 주지 않기"
+        ],
+        answer: 0,
+        hint: "① 누구에게나 똑같이, ② 모두가 알 수 있게 미리, ③ 합당한 기준을 모두 만족해야 해요!",
+        reason: "누구에게나 똑같이 적용되고 모두가 미리 알며 합당한 기준을 갖춘 규칙이 가장 공정해요."
+      }
+    ];
+
+    const BUILDINGS = [
+      { icon: "🏡", name: "아늑한 집" },
+      { icon: "🍞", name: "따뜻한 빵집" },
+      { icon: "🏫", name: "행복한 학교" },
+      { icon: "📚", name: "별빛 도서관" },
+      { icon: "🛝", name: "신나는 놀이터" },
+      { icon: "🌳", name: "초록 공원" },
+      { icon: "⛲", name: "맑은 분수대" },
+      { icon: "🚒", name: "든든한 소방서" },
+      { icon: "🕰️", name: "정의 시계탑" },
+      { icon: "🎪", name: "축제 광장" }
+    ];
+
+    const CIRCLE_NUMS = ["①", "②", "③", "④"];
+
+    /* =====================================================================
+       2. 게임 상태 변수
+       ===================================================================== */
+    let state = {
+      difficulty: 'easy', // easy, normal, hard
+      goldPerCorrect: 100,
+      currentIndex: 0,
+      gold: 0,
+      correctCount: 0,
+      builtCount: 0,
+      builtPlots: Array(10).fill(null), // 각 칸에 지어진 건물 객체 저장
+      pendingBuild: false, // 정답을 맞혀서 빈 칸을 지을 수 있는 상태
+      answered: false,     // 현재 문제를 확정 지었는지
+      soundOn: true,
+      timerId: null,
+      timeLeft: 20
+    };
+
+    /* =====================================================================
+       3. Web Audio API 효과음 (외부 파일 불필요)
+       ===================================================================== */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', delay = 0, gainVal = 0.12) {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.14, 'triangle', 0, 0.15);   // 도
+      playTone(659.25, 0.14, 'triangle', 0.1, 0.15); // 미
+      playTone(783.99, 0.25, 'triangle', 0.2, 0.16); // 솔
+      playTone(1046.5, 0.35, 'triangle', 0.32, 0.14);// 높은 도
+    }
+
+    function playWrongSound() {
+      playTone(300, 0.2, 'sine', 0, 0.12);
+      playTone(250, 0.3, 'sine', 0.16, 0.12);
+    }
+
+    function playBuildSound() {
+      playTone(440, 0.1, 'triangle', 0, 0.12);
+      playTone(660, 0.15, 'triangle', 0.08, 0.14);
+      playTone(880, 0.25, 'triangle', 0.16, 0.12);
+    }
+
+    function playClickSound() {
+      playTone(600, 0.06, 'sine', 0, 0.08);
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('sound-icon').textContent = state.soundOn ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = state.soundOn ? '소리 ON' : '소리 OFF';
+      if (state.soundOn) playClickSound();
+    }
+
+    /* =====================================================================
+       4. 게임 시작 및 화면 전환
+       ===================================================================== */
+    function startGame(diff) {
+      playClickSound();
+      clearTimer();
+
+      state.difficulty = diff;
+      state.goldPerCorrect = diff === 'hard' ? 150 : 100;
+      state.currentIndex = 0;
+      state.gold = 0;
+      state.correctCount = 0;
+      state.builtCount = 0;
+      state.builtPlots = Array(10).fill(null);
+      state.pendingBuild = false;
+      state.answered = false;
+
+      // 난이도 배지 스타일
+      const badge = document.getElementById('difficulty-badge');
+      if (diff === 'easy') {
+        badge.textContent = '🌱 쉬움';
+        badge.className = 'font-jua text-base sm:text-lg px-3.5 py-1 rounded-full text-white bg-emerald-500 shadow-sm';
+      } else if (diff === 'normal') {
+        badge.textContent = '🌿 보통';
+        badge.className = 'font-jua text-base sm:text-lg px-3.5 py-1 rounded-full text-white bg-sky-500 shadow-sm';
+      } else {
+        badge.textContent = '🌳 어려움';
+        badge.className = 'font-jua text-base sm:text-lg px-3.5 py-1 rounded-full text-white bg-orange-500 shadow-sm';
+      }
+
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+
+      updateHeader();
+      renderVillage('village-grid', true);
+      loadQuestion();
+    }
+
+    function updateHeader() {
+      document.getElementById('progress-text').textContent = Math.min(state.currentIndex + 1, 10);
+      document.getElementById('gold-text').textContent = state.gold;
+      document.getElementById('village-count-text').textContent = state.builtCount;
+    }
+
+    /* =====================================================================
+       5. 마을 그리기 & 건물 짓기
+       ===================================================================== */
+    function renderVillage(containerId, interactive = false) {
+      const grid = document.getElementById(containerId);
+      grid.innerHTML = '';
+
+      for (let i = 0; i < 10; i++) {
+        const plot = document.createElement('button');
+        plot.type = 'button';
+        const building = state.builtPlots[i];
+
+        if (building) {
+          plot.className = 'village-plot built rounded-2xl p-2 sm:p-3 flex flex-col items-center justify-center min-h-[76px] sm:min-h-[92px]';
+          plot.innerHTML = `
+            <span class="text-3xl sm:text-4xl leading-none mb-1 animate-pop">${building.icon}</span>
+            <span class="text-[11px] sm:text-xs font-bold text-emerald-800 whitespace-nowrap">${building.name}</span>
+          `;
+          plot.disabled = true;
+        } else {
+          const isReady = interactive && state.pendingBuild;
+          plot.className = `village-plot ${isReady ? 'ready-to-build' : ''} rounded-2xl p-2 sm:p-3 flex flex-col items-center justify-center min-h-[76px] sm:min-h-[92px]`;
+          plot.innerHTML = isReady
+            ? `<span class="text-2xl sm:text-3xl mb-0.5">✨</span><span class="text-[11px] sm:text-xs font-bold text-amber-700">터치!</span>`
+            : `<span class="text-xl sm:text-2xl opacity-50">🌱</span><span class="text-[11px] sm:text-xs font-medium text-emerald-700/70">${i + 1}번 터</span>`;
+          if (isReady) {
+            plot.onclick = () => buildPlot(i);
+          } else {
+            plot.disabled = true;
+          }
+        }
+
+        grid.appendChild(plot);
+      }
+    }
+
+    function buildPlot(index) {
+      if (!state.pendingBuild || state.builtPlots[index]) return;
+      playBuildSound();
+
+      const nextBuilding = BUILDINGS[state.builtCount] || BUILDINGS[0];
+      state.builtPlots[index] = nextBuilding;
+      state.builtCount += 1;
+      state.pendingBuild = false;
+
+      const guide = document.getElementById('village-guide');
+      guide.textContent = `🎉 '${nextBuilding.name}'을(를) 지었어요!`;
+      guide.className = 'text-sm sm:text-base font-bold text-emerald-800 bg-emerald-100 px-3.5 py-1 rounded-full';
+
+      updateHeader();
+      renderVillage('village-grid', true);
+    }
+
+    function autoBuildIfPending() {
+      if (!state.pendingBuild) return;
+      const emptyIdx = state.builtPlots.findIndex(p => p === null);
+      if (emptyIdx !== -1) {
+        buildPlot(emptyIdx);
+      }
+    }
+
+    /* =====================================================================
+       6. 문제 불러오기 & 타이머
+       ===================================================================== */
+    function loadQuestion() {
+      clearTimer();
+      state.answered = false;
+      state.pendingBuild = false;
+
+      const q = QUESTIONS[state.currentIndex];
+      document.getElementById('stage-badge').textContent = q.stage;
+      document.getElementById('context-badge').textContent = q.context;
+      document.getElementById('question-text').textContent = q.question;
+
+      // 힌트 초기화
+      const hintBtn = document.getElementById('hint-btn');
+      const hintBox = document.getElementById('hint-box');
+      hintBox.classList.add('hidden');
+      if (state.difficulty === 'easy') {
+        hintBtn.classList.remove('hidden');
+      } else {
+        hintBtn.classList.add('hidden');
+      }
+
+      // 타이머 초기화 (어려움 모드)
+      const timerContainer = document.getElementById('timer-container');
+      if (state.difficulty === 'hard') {
+        timerContainer.classList.remove('hidden');
+        timerContainer.classList.add('flex');
+        startTimer();
+      } else {
+        timerContainer.classList.add('hidden');
+        timerContainer.classList.remove('flex');
+      }
+
+      // 마을 안내문
+      const guide = document.getElementById('village-guide');
+      guide.textContent = '문제를 맞혀 금화를 얻으면 마을이 자라나요!';
+      guide.className = 'text-sm sm:text-base font-bold text-emerald-700 bg-emerald-100 px-3.5 py-1 rounded-full';
+
+      // 피드백 & 버튼 숨기기
+      document.getElementById('feedback-box').classList.add('hidden');
+      document.getElementById('retry-btn').classList.add('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+
+      // 보기 버튼 생성
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `opt-${idx}`;
+        btn.onclick = () => selectOption(idx);
+        btn.className = 'w-full text-left bg-sky-50/70 hover:bg-sky-100 active:scale-[0.98] border-3 border-sky-200 rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-bold text-slate-800 transition flex items-start gap-3 shadow-sm';
+        btn.innerHTML = `
+          <span class="text-sky-600 font-jua text-2xl leading-none mt-0.5">${CIRCLE_NUMS[idx]}</span>
+          <span class="leading-snug">${opt}</span>
+        `;
+        container.appendChild(btn);
+      });
+
+      renderVillage('village-grid', true);
+      updateHeader();
+    }
+
+    function showHint() {
+      playClickSound();
+      const q = QUESTIONS[state.currentIndex];
+      document.getElementById('hint-text').textContent = q.hint;
+      document.getElementById('hint-box').classList.remove('hidden');
+    }
+
+    function startTimer() {
+      state.timeLeft = 20;
+      updateTimerUI();
+      state.timerId = setInterval(() => {
+        state.timeLeft -= 1;
+        updateTimerUI();
+        if (state.timeLeft <= 0) {
+          clearTimer();
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function clearTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const pct = Math.max(0, (state.timeLeft / 20) * 100);
+      const bar = document.getElementById('timer-bar');
+      bar.style.width = `${pct}%`;
+      if (state.timeLeft <= 5) {
+        bar.className = 'timer-bar h-full bg-rose-500 rounded-full';
+      } else if (state.timeLeft <= 10) {
+        bar.className = 'timer-bar h-full bg-amber-500 rounded-full';
+      } else {
+        bar.className = 'timer-bar h-full bg-emerald-500 rounded-full';
+      }
+      document.getElementById('timer-text').textContent = state.timeLeft;
+    }
+
+    function handleTimeout() {
+      if (state.answered) return;
+      state.answered = true;
+      playWrongSound();
+
+      const q = QUESTIONS[state.currentIndex];
+      disableOptions(q.answer, -1);
+
+      const fbBox = document.getElementById('feedback-box');
+      fbBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-rose-300 bg-rose-50 text-rose-800 mb-4';
+      document.getElementById('feedback-title').innerHTML = `⏰ 시간이 다 되었어요!`;
+      document.getElementById('feedback-reason').textContent = `정답: ${CIRCLE_NUMS[q.answer]}번 / 이유: ${q.reason}`;
+      fbBox.classList.remove('hidden');
+
+      showNextButton();
+    }
+
+    /* =====================================================================
+       7. 정답 선택 및 피드백 규칙
+       ===================================================================== */
+    function selectOption(selectedIdx) {
+      if (state.answered) return;
+      const q = QUESTIONS[state.currentIndex];
+      const isCorrect = selectedIdx === q.answer;
+
+      clearTimer();
+
+      if (isCorrect) {
+        state.answered = true;
+        state.correctCount += 1;
+        state.gold += state.goldPerCorrect;
+        state.pendingBuild = true;
+
+        playCorrectSound();
+        disableOptions(q.answer, selectedIdx);
+
+        const fbBox = document.getElementById('feedback-box');
+        fbBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-emerald-300 bg-emerald-50 text-emerald-800 mb-4';
+        document.getElementById('feedback-title').innerHTML = `🎉 정답이에요! 금화 +${state.goldPerCorrect}냥을 얻었어요!`;
+        document.getElementById('feedback-reason').textContent = `이유: ${q.reason}`;
+        fbBox.classList.remove('hidden');
+
+        // 마을 빈 칸 반짝이기 안내
+        const guide = document.getElementById('village-guide');
+        guide.textContent = '✨ 반짝이는 빈 터를 터치해 건물을 지어 보세요!';
+        guide.className = 'text-sm sm:text-base font-bold text-amber-800 bg-amber-100 border border-amber-300 px-3.5 py-1 rounded-full animate-pulse';
+
+        updateHeader();
+        renderVillage('village-grid', true);
+        showNextButton();
+      } else {
+        playWrongSound();
+        state.answered = true;
+
+        const fbBox = document.getElementById('feedback-box');
+        fbBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-rose-300 bg-rose-50 text-rose-800 mb-4';
+        document.getElementById('feedback-title').innerHTML = `😢 아쉬워요! 다시 생각해 볼까요?`;
+        document.getElementById('feedback-reason').textContent = `정답: ${CIRCLE_NUMS[q.answer]}번 / 이유: ${q.reason}`;
+        fbBox.classList.remove('hidden');
+
+        disableOptions(q.answer, selectedIdx);
+
+        // 쉬움 모드는 다시 골라 보기 옵션 제공
+        if (state.difficulty === 'easy') {
+          document.getElementById('retry-btn').classList.remove('hidden');
+        }
+        showNextButton();
+      }
+    }
+
+    function disableOptions(correctIdx, selectedIdx) {
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`opt-${i}`);
+        if (!btn) continue;
+        btn.disabled = true;
+        if (i === correctIdx) {
+          btn.className = 'w-full text-left bg-emerald-100 border-3 border-emerald-500 rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-bold text-emerald-900 flex items-start gap-3 shadow-sm';
+        } else if (i === selectedIdx) {
+          btn.className = 'w-full text-left bg-rose-100 border-3 border-rose-400 rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-bold text-rose-900 flex items-start gap-3 opacity-90';
+        } else {
+          btn.className = 'w-full text-left bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-bold text-slate-400 flex items-start gap-3 opacity-65';
+        }
+      }
+    }
+
+    function retryQuestion() {
+      playClickSound();
+      state.answered = false;
+      document.getElementById('feedback-box').classList.add('hidden');
+      document.getElementById('retry-btn').classList.add('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+
+      const q = QUESTIONS[state.currentIndex];
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `opt-${idx}`;
+        btn.onclick = () => selectOption(idx);
+        btn.className = 'w-full text-left bg-sky-50/70 hover:bg-sky-100 active:scale-[0.98] border-3 border-sky-200 rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-bold text-slate-800 transition flex items-start gap-3 shadow-sm';
+        btn.innerHTML = `
+          <span class="text-sky-600 font-jua text-2xl leading-none mt-0.5">${CIRCLE_NUMS[idx]}</span>
+          <span class="leading-snug">${opt}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function showNextButton() {
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.textContent = state.currentIndex === QUESTIONS.length - 1 ? '결과 보기! 🏆' : '다음 문제로! 👉';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      playClickSound();
+      // 아직 건물을 직접 터치하지 않고 넘어갔으면 자동으로 한 칸 지어 주기
+      autoBuildIfPending();
+
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex += 1;
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    /* =====================================================================
+       8. 결과 화면 & 처음으로 돌아가기
+       ===================================================================== */
+    function showResult() {
+      clearTimer();
+      playCorrectSound();
+
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      document.getElementById('res-correct').textContent = state.correctCount;
+      document.getElementById('res-gold').textContent = state.gold;
+      document.getElementById('res-village').textContent = state.builtCount;
+
+      const title = document.getElementById('result-title');
+      const subtitle = document.getElementById('result-subtitle');
+
+      if (state.correctCount >= 9) {
+        title.textContent = '👑 마을의 공정 대장';
+        subtitle.textContent = '누구에게나 공정한 멋진 마을을 완성했어요!';
+      } else if (state.correctCount >= 6) {
+        title.textContent = '🛡️ 든든한 규칙 지킴이';
+        subtitle.textContent = '공정한 규칙을 아주 잘 이해하고 있어요!';
+      } else {
+        title.textContent = '🌱 새싹 공정 탐험가';
+        subtitle.textContent = '다시 도전해서 더 큰 공정 마을을 키워 보아요!';
+      }
+
+      renderVillage('result-village-grid', false);
+    }
+
+    function confirmGoHome() {
+      playClickSound();
+      document.getElementById('home-modal').classList.remove('hidden');
+    }
+
+    function closeHomeModal() {
+      playClickSound();
+      document.getElementById('home-modal').classList.add('hidden');
+    }
+
+    function goHome() {
+      clearTimer();
+      playClickSound();
+      document.getElementById('home-modal').classList.add('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
